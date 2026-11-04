@@ -35,6 +35,15 @@ export function profileFor (label: string, profiles: Profile[]): Profile {
   throw new Error(`cannot tell which profile the window "${label}" belongs to - quit the browser yourself and drop --restart`)
 }
 
+/** Window titles arrive one per line; titles may hold commas, pipes and ellipses. */
+export function parseWindowTitles (raw: string): string[] {
+  return raw.split('\n').map((name) => name.trim()).filter((name) => name.length > 0)
+}
+
+export function windowTitleFor (active: string, titles: string[], index: number): string | undefined {
+  return titles.find((name) => name.startsWith(active)) ?? titles[index]
+}
+
 /** Reads every open window: its tab URLs and the profile it belongs to. */
 export function captureWindows (browser: Browser, profiles: Profile[]): OpenWindow[] {
   const app = macApp(browser)
@@ -52,13 +61,18 @@ export function captureWindows (browser: Browser, profiles: Profile[]): OpenWind
     return out
   end tell`).split('\n').filter((line) => line.length > 0)
 
-  const titles = osascript(`tell application "System Events" to tell process "${app}" to get name of every window`)
-    .split(', ').map((name) => name.trim())
+  const titles = parseWindowTitles(osascript(`tell application "System Events" to tell process "${app}"
+    set out to ""
+    repeat with w in windows
+      set out to out & (name of w) & linefeed
+    end repeat
+    return out
+  end tell`))
   const marker = ` - ${browser.name} - `
 
   return lines.map((line, index) => {
     const [active = '', ...urls] = line.split('\t')
-    const title = titles.find((name) => name.startsWith(active)) ?? titles[index]
+    const title = windowTitleFor(active, titles, index)
     if (title === undefined || !title.includes(marker)) {
       throw new Error(`cannot read the profile of window "${active}" - quit the browser yourself and drop --restart`)
     }
