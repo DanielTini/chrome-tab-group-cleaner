@@ -1,6 +1,6 @@
 ---
 name: chrome-tab-group-cleaner
-description: List and bulk-delete Chrome's saved tab groups by editing the profile store directly, no GUI clicking. Use when saved tab groups pile up in the bookmarks bar or the tab-groups grid - especially the "✅Claude" groups the Claude in Chrome extension leaves behind - or when the user says "get rid of these tab groups", "delete saved tab groups", "kill all tab groups", "clean up the tab group chips".
+description: "List and bulk-delete Chrome saved tab groups (e.g. leftover Claude groups) by editing the profile store. Use for \"delete saved tab groups\", \"kill all tab groups\", \"clean up tab group chips\"."
 ---
 
 # Chrome saved tab group cleaner
