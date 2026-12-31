@@ -13,6 +13,7 @@ const USAGE = `chrome-tab-group-cleaner - bulk-delete Chrome's saved tab groups
 Selection (exactly one)
   --all                          every saved tab group
   --claude                       the groups Claude in Chrome leaves behind
+  --duplicates                   all but one copy of each title (keeps the one with most tabs)
   --match <text>                 title contains this text
   --regex <pattern>              title matches this pattern
 
@@ -39,6 +40,7 @@ const OPTIONS = {
   'all-profiles': { type: 'boolean' as const },
   all: { type: 'boolean' as const },
   claude: { type: 'boolean' as const },
+  duplicates: { type: 'boolean' as const },
   match: { type: 'string' as const },
   regex: { type: 'string' as const },
   orphans: { type: 'boolean' as const },
@@ -73,6 +75,7 @@ async function main (): Promise<void> {
     allProfiles: values['all-profiles'] === true,
     all: values.all === true,
     claude: values.claude === true,
+    duplicates: values.duplicates === true,
     orphans: values.orphans === true,
     dryRun: values['dry-run'] === true,
     restart: values.restart === true,

@@ -27,7 +27,9 @@ node dist/cli.js delete --claude --orphans --restart       # quit Chrome, delete
 ```
 
 Selections are exclusive: `--all` (every group), `--claude` (the Claude in Chrome
-leftovers), `--match <text>`, `--regex <pattern>`.
+leftovers), `--duplicates` (all but one copy of each title, keeping the one with
+the most tabs), `--match <text>`, `--regex <pattern>`. Copies of a title can hold
+different tabs, so show the `--dry-run` before a `--duplicates` delete.
 
 ## Rules that matter
 

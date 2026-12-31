@@ -50,7 +50,10 @@ chrome-tab-group-cleaner delete --claude --orphans --restart
 chrome-tab-group-cleaner restore --backup ~/.chrome-tab-group-cleaner/backups/Default-...
 ```
 
-Pick groups with `--all`, `--claude`, `--match <text>` or `--regex <pattern>`.
+Pick groups with `--all`, `--claude`, `--duplicates`, `--match <text>` or
+`--regex <pattern>`. `--duplicates` keeps one copy of each title - the one with
+the most tabs - and takes the rest, which is what a session manager leaves behind
+when it restores a group as a new one each time.
 Then `--browser chrome|chromium|brave|edge`, `--profile <dir>`, `--all-profiles`,
 `--orphans`, `--dry-run`, `--restart`, `--sync-tombstone`.
 
