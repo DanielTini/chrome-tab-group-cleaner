@@ -45,7 +45,7 @@ export function listProfiles (options: Options): void {
 
 export async function list (options: Options): Promise<void> {
   const { profiles: found } = targets(options)
-  const match = options.all || options.claude || options.match || options.regex ? selector(options) : null
+  const match = options.all || options.claude || options.duplicates || options.match || options.regex ? selector(options) : null
   for (const profile of found) {
     const contents = await readStore(profile.db)
     say(heading(profile))

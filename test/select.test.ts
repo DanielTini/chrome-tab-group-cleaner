@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { selector, CLAUDE_PATTERN } from '../src/select.js'
 import type { Group } from '../src/store.js'
 
-const group = (title: string): Group =>
-  ({ kind: 'group', guid: 'g', title, color: 1, position: 0, key: 'k', tabs: [] })
+const group = (title: string, tabs = 0, guid = 'g'): Group => ({
+  kind: 'group', guid, title, color: 1, position: 0, key: 'k',
+  tabs: Array.from({ length: tabs }, (_, i) => ({ kind: 'tab' as const, guid: `t${i}`, groupGuid: guid, position: i, url: `https://example.com/${i}`, title: '', key: `k${i}` }))
+})
 
 describe('the Claude preset', () => {
   it('catches every shape the extension writes', () => {
@@ -23,6 +25,7 @@ describe('selector', () => {
   it('insists on exactly one selection', () => {
     expect(() => selector({})).toThrow(/nothing selected/)
     expect(() => selector({ all: true, claude: true })).toThrow(/pick one/)
+    expect(() => selector({ duplicates: true, match: 'x' })).toThrow(/pick one/)
   })
 
   it('matches on substring, case-insensitively', () => {
@@ -33,6 +36,15 @@ describe('selector', () => {
   it('matches on a regex', () => {
     const match = selector({ regex: '^trail' })
     expect([group('Trail levels'), group('A trail')].filter(match).map((g) => g.title)).toEqual(['Trail levels'])
+  })
+
+  it('takes all but the fullest copy of each title with --duplicates', () => {
+    const groups = [group('Logs', 2, 'a'), group('Logs', 3, 'b'), group('Logs', 3, 'c'), group('Solo', 1, 'd'), group('HR', 0, 'e'), group('HR', 0, 'f')]
+    expect(groups.filter(selector({ duplicates: true })).map((g) => g.guid)).toEqual(['a', 'c', 'f'])
+  })
+
+  it('takes nothing with --duplicates when every title is unique', () => {
+    expect([group('a'), group('b')].filter(selector({ duplicates: true }))).toHaveLength(0)
   })
 
   it('takes everything with --all', () => {
