@@ -93,7 +93,14 @@ export interface Profile {
 
 interface ProfileInfo { name?: string, user_name?: string, gaia_given_name?: string }
 interface LocalState { profile?: { info_cache?: Record<string, ProfileInfo> } }
-interface Preferences { sync?: { keep_everything_synced?: boolean, saved_tab_groups?: boolean } }
+export interface Preferences {
+  sync?: {
+    keep_everything_synced?: boolean
+    saved_tab_groups?: boolean
+    /** Signed-in profiles without full sync keep their choices here, per account. */
+    selected_types_per_account?: Record<string, Record<string, unknown>>
+  }
+}
 
 function readJson<T> (path: string): T | null {
   if (!existsSync(path)) return null
@@ -102,12 +109,19 @@ function readJson<T> (path: string): T | null {
 
 /**
  * A profile that syncs tab groups re-downloads whatever is deleted locally, so
- * the local store is only the source of truth when both flags are off.
+ * the local store is only the source of truth when every flag is off. Chrome
+ * keeps the setting in `sync.*` for full sync, and in
+ * `sync.selected_types_per_account.<account>` for a signed-in account.
  */
-function syncsTabGroups (profileDir: string): boolean {
-  const prefs = readJson<Preferences>(join(profileDir, 'Preferences'))
+export function prefsSyncTabGroups (prefs: Preferences | null): boolean {
   const sync = prefs?.sync
-  return sync?.keep_everything_synced === true || sync?.saved_tab_groups === true
+  if (sync?.keep_everything_synced === true || sync?.saved_tab_groups === true) return true
+  return Object.values(sync?.selected_types_per_account ?? {})
+    .some((types) => types?.['sync.saved_tab_groups'] === true)
+}
+
+function syncsTabGroups (profileDir: string): boolean {
+  return prefsSyncTabGroups(readJson<Preferences>(join(profileDir, 'Preferences')))
 }
 
 export function profiles (browser: Browser, override?: string): Profile[] {
